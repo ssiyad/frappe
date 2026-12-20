@@ -101,6 +101,8 @@ class File(Document):
 		self.validate_file_extension()
 
 		if self.is_folder:
+			if self.file_url:
+				frappe.throw(_("A folder cannot have a File URL"))
 			return
 
 		if self.is_remote_file:
@@ -118,6 +120,8 @@ class File(Document):
 
 	def validate(self):
 		if self.is_folder:
+			if self.file_url:
+				frappe.throw(_("A folder cannot have a File URL"))
 			return
 
 		self.validate_attachment_references()
