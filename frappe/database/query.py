@@ -80,10 +80,10 @@ class Engine:
 		self.apply_order_by(order_by)
 
 		if limit:
-			self.query = self.query.limit(limit)
+			self.query = self.query.limit(_to_non_negative_int(limit, "Limit"))
 
 		if offset:
-			self.query = self.query.offset(offset)
+			self.query = self.query.offset(_to_non_negative_int(offset, "Offset"))
 
 		if distinct:
 			self.query = self.query.distinct()
@@ -558,6 +558,17 @@ def get_nested_set_hierarchy_result(doctype: str, name: str, hierarchy: str) -> 
 
 
 @lru_cache(maxsize=1024)
+def _to_non_negative_int(value, label: str) -> int:
+	"""Return limit or offset as an int. pypika puts the value into the SQL text as is.
+
+	Digit strings are accepted, because API callers send numbers as strings."""
+	if isinstance(value, str) and re.fullmatch(r"[0-9]+", value.strip()):
+		value = int(value.strip())
+	if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+		frappe.throw(_("{0} must be a non-negative integer").format(label), TypeError)
+	return value
+
+
 def _sanitize_field(field: str, is_mariadb):
 	if field == "*" or not SPECIAL_CHAR_PATTERN.search(field):
 		# Skip checking if there are no special characters
